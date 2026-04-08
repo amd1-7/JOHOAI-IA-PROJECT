@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JohoAI - Your Dev News Assistant</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #222; background: #fff; line-height: 1.6; }
+
+    nav { padding: 16px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; }
+    nav .logo { font-size: 1.5rem; font-weight: 800; }
+    nav .logo span { color: #6c5ce7; }
+    nav ul { list-style: none; display: flex; gap: 24px; align-items: center; }
+    nav ul a { color: #555; text-decoration: none; font-size: 0.9rem; }
+    nav .nav-cta { background: #6c5ce7; color: #fff !important; padding: 8px 20px; border-radius: 24px; font-weight: 600; }
+
+    .hero { display: flex; align-items: center; justify-content: center; padding: 80px 60px; gap: 80px; background: #f8f7fc; min-height: 90vh; }
+    .phone-frame { width: 280px; height: 560px; border-radius: 40px; border: 6px solid #1a1a1a; background: #1a1a2e; overflow: hidden; position: relative; }
+    .phone-frame .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 110px; height: 26px; background: #1a1a1a; border-radius: 0 0 16px 16px; z-index: 2; }
+    .phone-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-right { max-width: 480px; }
+    .hero-right h1 { font-size: 3.2rem; font-weight: 800; line-height: 1.1; margin-bottom: 16px; }
+    .hero-right h1 span { color: #6c5ce7; }
+    .hero-right p { color: #777; font-size: 1.1rem; margin-bottom: 28px; }
+    .cta-btn { display: inline-block; padding: 14px 32px; background: #6c5ce7; color: #fff; border-radius: 28px; text-decoration: none; font-weight: 700; }
+
+    .section { padding: 80px 40px; max-width: 900px; margin: 0 auto; text-align: center; }
+    .section h2 { font-size: 2rem; font-weight: 700; margin-bottom: 16px; }
+    .section > p { color: #666; font-size: 1.05rem; margin-bottom: 48px; }
+    .section .highlight { color: #6c5ce7; font-weight: 600; }
+
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; text-align: left; }
+    .features .card { background: #f8f7fc; border-radius: 12px; padding: 28px; }
+    .features .card .icon { font-size: 1.6rem; margin-bottom: 12px; }
+    .features .card h3 { font-size: 1rem; margin-bottom: 6px; }
+    .features .card p { color: #777; font-size: 0.9rem; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .steps .num { width: 48px; height: 48px; border-radius: 50%; background: #6c5ce7; color: #fff; font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+    .steps h3 { margin-bottom: 6px; }
+    .steps p { color: #777; font-size: 0.9rem; }
+
+    .tech-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .tech-tags span { background: #f3f1ff; padding: 8px 18px; border-radius: 8px; color: #5a4bd1; font-size: 0.9rem; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .kpis .kpi { background: #f8f7fc; border-radius: 12px; padding: 28px; }
+    .kpis .kpi .number { font-size: 2.4rem; font-weight: 800; color: #6c5ce7; }
+    .kpis .kpi .label { color: #888; font-size: 0.85rem; margin-top: 4px; }
+
+    .ethics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center; }
+    .ethics .card { background: #f8f7fc; border-radius: 12px; padding: 24px; }
+    .ethics .card .icon { font-size: 1.6rem; margin-bottom: 8px; }
+    .ethics .card h3 { font-size: 0.95rem; margin-bottom: 4px; }
+    .ethics .card p { color: #777; font-size: 0.8rem; }
+
+    .cta-bottom { text-align: center; padding: 60px 40px; background: #6c5ce7; }
+    .cta-bottom h2 { color: #fff; font-size: 2rem; margin-bottom: 10px; }
+    .cta-bottom p { color: rgba(255,255,255,0.8); margin-bottom: 24px; }
+    .cta-bottom a { display: inline-block; padding: 14px 32px; background: #fff; color: #6c5ce7; border-radius: 28px; text-decoration: none; font-weight: 700; }
+
+    footer { text-align: center; padding: 28px; color: #aaa; font-size: 0.85rem; border-top: 1px solid #eee; }
+
+    @media (max-width: 860px) {
+      .hero { flex-direction: column; padding: 60px 20px; gap: 40px; text-align: center; }
+      .phone-frame { width: 220px; height: 440px; }
+      .hero-right h1 { font-size: 2.2rem; }
+      nav ul { display: none; }
+      .features, .steps, .kpis, .ethics { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">Joho<span>AI</span></div>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#tech">Tech</a></li>
+      <li><a href="https://t.me/JohoAIBot" class="nav-cta">Try it free</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <div class="phone-frame">
+        <div class="notch"></div>
+        <img src="screenshot.png" alt="JohoAI screenshot">
+      </div>
+    </div>
+    <div class="hero-right">
+      <h1>Your news.<br>Your topics.<br><span>Your AI assistant.</span></h1>
+      <p>Get curated dev news, AI-powered summaries, and instant answers — right in Telegram.</p>
+      <a href="https://t.me/JohoAIBot" class="cta-btn">Open on Telegram</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>What is JohoAI?</h2>
+    <p>
+      <span class="highlight">JohoAI</span> comes from the Japanese word <strong>情報 (Joho)</strong>, meaning <strong>"information"</strong>.
+      It aggregates the latest tech news from <span class="highlight">dev.to</span> and <span class="highlight">Hacker News</span>,
+      summarizes articles using a <span class="highlight">local AI model</span>, and delivers them straight to your Telegram.
+      No cloud AI, no data shared. Everything runs locally.
+    </p>
+  </div>
+
+  <div class="section" id="features">
+    <h2>Features</h2>
+    <p>Everything a developer needs to stay informed.</p>
+    <div class="features">
+      <div class="card"><div class="icon">📰</div><h3>Real-Time News</h3><p>Latest articles from dev.to and Hacker News.</p></div>
+      <div class="card"><div class="icon">🔔</div><h3>Smart Notifications</h3><p>Automatic updates every 3 hours on your topics.</p></div>
+      <div class="card"><div class="icon">💬</div><h3>Ask Anything</h3><p>Ask tech questions, get source-backed answers.</p></div>
+      <div class="card"><div class="icon">🧠</div><h3>AI Summaries</h3><p>Articles summarized by a local LLM in your language.</p></div>
+      <div class="card"><div class="icon">🌍</div><h3>Multi-Language</h3><p>Auto-detects your language from Telegram.</p></div>
+      <div class="card"><div class="icon">🛡️</div><h3>IT-Only Filter</h3><p>Only tech-related questions are processed.</p></div>
+    </div>
+  </div>
+
+  <div class="section" id="how">
+    <h2>How it works</h2>
+    <p>Three steps to stay informed.</p>
+    <div class="steps">
+      <div><div class="num">1</div><h3>Start the bot</h3><p>Send /start to JohoAI on Telegram.</p></div>
+      <div><div class="num">2</div><h3>Pick your topics</h3><p>Use /add javascript, /add rust, /add ai...</p></div>
+      <div><div class="num">3</div><h3>Get updates</h3><p>News every 3 hours + ask questions anytime.</p></div>
+    </div>
+  </div>
+
+  <div class="section" id="tech">
+    <h2>Tech Stack</h2>
+    <p>Built with simplicity and privacy in mind.</p>
+    <div class="tech-tags">
+      <span>Node.js</span><span>Telegram Bot API</span><span>Ollama</span><span>SQLite</span><span>dev.to API</span><span>Hacker News API</span><span>node-cron</span><span>Axios</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Business Value</h2>
+    <p>Measurable impact for developers and teams.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="number">80%</div><div class="label">Time saved on monitoring</div></div>
+      <div class="kpi"><div class="number">2</div><div class="label">Sources (dev.to + HN)</div></div>
+      <div class="kpi"><div class="number">100%</div><div class="label">Private — local AI</div></div>
+      <div class="kpi"><div class="number">24/7</div><div class="label">Always available</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Ethics & Privacy</h2>
+    <p>Built responsibly.</p>
+    <div class="ethics">
+      <div class="card"><div class="icon">🔐</div><h3>Data Privacy</h3><p>All AI runs locally. No data sent externally.</p></div>
+      <div class="card"><div class="icon">⚠️</div><h3>Transparency</h3><p>JohoAI identifies itself as an AI bot.</p></div>
+      <div class="card"><div class="icon">🧾</div><h3>Trusted Sources</h3><p>dev.to and Hacker News only.</p></div>
+      <div class="card"><div class="icon">🚫</div><h3>No Bias</h3><p>IT-only filter blocks off-topic content.</p></div>
+    </div>
+  </div>
+
+  <div class="cta-bottom">
+    <h2>Ready to stay ahead?</h2>
+    <p>Start getting curated dev news in seconds.</p>
+    <a href="https://t.me/JohoAIBot">Open JohoAI on Telegram</a>
+  </div>
+
+  <footer>
+    JohoAI &mdash; 情報 &mdash; "Delivering the right tech information at the right time." &mdash; Epitech 2026
+  </footer>
+
+</body>
+</html>

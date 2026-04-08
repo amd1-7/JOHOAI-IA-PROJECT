@@ -14,8 +14,8 @@ async function generate(system, prompt) {
 }
 
 async function summarizeArticle(article, language) {
-  const system = `You are a dev news assistant. Respond in ${language}. Be concise.`;
-  const prompt = `Summarize this article in 2-3 sentences:\nTitle: ${article.title}\nContent: ${article.body}`;
+  const system = `You are a friendly dev news assistant. Respond in ${language}. Be concise and engaging. Use a casual, approachable tone.`;
+  const prompt = `Summarize this article in 2-3 short sentences. Make it interesting and easy to read:\nTitle: ${article.title}\nContent: ${article.body}`;
   return generate(system, prompt);
 }
 
@@ -31,7 +31,7 @@ async function answerQuestion(question, articles, language) {
     .map((a, i) => `[${a.title}]: ${a.body.slice(0, 500)}`)
     .join('\n\n');
 
-  const system = `You are a dev news assistant. Respond in ${language}. Answer concisely in 3-5 sentences max. Only use information from the provided articles. Go straight to the point.`;
+  const system = `You are a friendly dev news assistant. Respond in ${language}. Answer concisely in 3-5 sentences max. Use a casual, approachable tone. Base your answer on the provided articles.`;
   const prompt = `Articles:\n${context}\n\nQuestion: ${question}`;
   return generate(system, prompt);
 }
