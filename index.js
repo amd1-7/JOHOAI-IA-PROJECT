@@ -9,6 +9,18 @@ const { containsProfanity } = require('./profanity');
 
 const PROFANITY_MSG = '\ud83d\ude45 Hé, on reste poli ici ! Merci de reformuler sans gros mots.';
 
+const ADMIN_IDS = [];
+if (process.env.ADMIN_IDS) {
+  for (const id of process.env.ADMIN_IDS.split(',')) {
+    const n = Number(id.trim());
+    if (n) ADMIN_IDS.push(n);
+  }
+}
+
+function isAdmin(chatId) {
+  return ADMIN_IDS.includes(chatId);
+}
+
 const bot = new TelegramBot(process.env.TELEGRAM_TOKEN, { polling: true });
 
 function getLang(user) {
@@ -34,7 +46,7 @@ bot.onText(/\/start/, async (msg) => {
     const chatId = msg.chat.id;
     const lang = msg.from.language_code || 'en';
     db.ensureUser(chatId, lang);
-    bot.sendMessage(chatId, `Hey there! \ud83d\udc4b Welcome to *JOHOAI*!\n\nYour language is set to *${lang}*.\n\nHere's what I can do for you:\n\n\ud83d\udccc /add <topic> \u2014 Subscribe to a topic\n\ud83d\uddd1 /remove <topic> \u2014 Unsubscribe\n\ud83d\udcda /topics \u2014 See your topics\n\ud83d\udcf0 /news <topic> \u2014 Get latest articles\n\u2753 /ask <question> \u2014 Ask me anything about tech\n\nLet's get started! Try /add javascript`, { parse_mode: 'Markdown' });
+    bot.sendMessage(chatId, `Hey there! \ud83d\udc4b Welcome to *JOHOAI*!\n\nYour language is set to *${lang}*.\n\nHere's what I can do for you:\n\n\ud83d\udccc /add <topic> \u2014 Subscribe to a topic\n\ud83d\uddd1 /remove <topic> \u2014 Unsubscribe\n\ud83d\udcda /topics \u2014 See your topics\n\ud83d\udcf0 /news <topic> \u2014 Get latest articles\n\u2753 /ask <question> \u2014 Ask me anything about tech\n\ud83d\udcca /stats \u2014 See your activity\n\nLet's get started! Try /add javascript`, { parse_mode: 'Markdown' });
   } catch (err) {
     console.error('/start error:', err.message);
   }
@@ -52,6 +64,58 @@ bot.onText(/\/topics/, async (msg) => {
     }
   } catch (err) {
     console.error('/topics error:', err.message);
+  }
+});
+
+function formatUserStats(stats) {
+  const since = stats.createdAt.split(' ')[0];
+  return [
+    `\ud83d\udcca *Your stats*`,
+    ``,
+    `\ud83d\udcc5 Member since: *${since}*`,
+    `\ud83d\udcda Topics followed: *${stats.topicCount}*`,
+    `\ud83d\udcf0 Articles received: *${stats.articlesTotal}* (${stats.articles7d} in last 7 days)`,
+  ].join('\n');
+}
+
+function formatGlobalStats(g) {
+  const topTopics = g.topTopics.length
+    ? g.topTopics.map(t => `  \u2022 ${t.topic} (${t.n})`).join('\n')
+    : '  _none_';
+  return [
+    `\ud83d\udd10 *Global stats (admin)*`,
+    ``,
+    `\ud83d\udc65 Users total: *${g.totalUsers}*`,
+    `\u2705 Users with topics: *${g.activeUsers}*`,
+    `\ud83d\udcc8 MAU (30d): *${g.mau}*`,
+    `\ud83d\udcec Articles sent: *${g.articlesTotal}* total`,
+    `   \u2022 last 24h: ${g.articles24h}`,
+    `   \u2022 last 7d: ${g.articles7d}`,
+    ``,
+    `\ud83d\udd25 *Top topics:*`,
+    topTopics,
+  ].join('\n');
+}
+
+// /stats
+bot.onText(/\/stats/, async (msg) => {
+  try {
+    const chatId = msg.chat.id;
+    const userStats = db.getUserStats(chatId);
+
+    if (!userStats) {
+      bot.sendMessage(chatId, 'No stats yet \u2014 try /start first!');
+      return;
+    }
+
+    let message = formatUserStats(userStats);
+    if (isAdmin(chatId)) {
+      message += '\n\n' + formatGlobalStats(db.getGlobalStats());
+    }
+
+    bot.sendMessage(chatId, message, { parse_mode: 'Markdown' });
+  } catch (err) {
+    console.error('/stats error:', err.message);
   }
 });
 

@@ -88,6 +88,38 @@ function markArticleSent(telegramId, articleId) {
   ).run(telegramId, articleId);
 }
 
+function getUserStats(telegramId) {
+  const user = db.prepare('SELECT created_at FROM users WHERE telegram_id = ?').get(telegramId);
+  if (!user) return null;
+  const topicCount = db.prepare('SELECT COUNT(*) AS n FROM preferences WHERE telegram_id = ?').get(telegramId).n;
+  const articlesTotal = db.prepare('SELECT COUNT(*) AS n FROM sent_articles WHERE telegram_id = ?').get(telegramId).n;
+  const articles7d = db.prepare(
+    "SELECT COUNT(*) AS n FROM sent_articles WHERE telegram_id = ? AND sent_at >= datetime('now', '-7 days')"
+  ).get(telegramId).n;
+  return { createdAt: user.created_at, topicCount, articlesTotal, articles7d };
+}
+
+function getGlobalStats() {
+  const totalUsers = db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
+  const activeUsers = db.prepare(
+    'SELECT COUNT(DISTINCT telegram_id) AS n FROM preferences'
+  ).get().n;
+  const mau = db.prepare(
+    "SELECT COUNT(DISTINCT telegram_id) AS n FROM sent_articles WHERE sent_at >= datetime('now', '-30 days')"
+  ).get().n;
+  const articlesTotal = db.prepare('SELECT COUNT(*) AS n FROM sent_articles').get().n;
+  const articles24h = db.prepare(
+    "SELECT COUNT(*) AS n FROM sent_articles WHERE sent_at >= datetime('now', '-1 day')"
+  ).get().n;
+  const articles7d = db.prepare(
+    "SELECT COUNT(*) AS n FROM sent_articles WHERE sent_at >= datetime('now', '-7 days')"
+  ).get().n;
+  const topTopics = db.prepare(
+    'SELECT topic, COUNT(*) AS n FROM preferences GROUP BY topic ORDER BY n DESC LIMIT 5'
+  ).all();
+  return { totalUsers, activeUsers, mau, articlesTotal, articles24h, articles7d, topTopics };
+}
+
 module.exports = {
   ensureUser,
   getUser,
@@ -97,4 +129,6 @@ module.exports = {
   getAllUsersWithTopics,
   wasArticleSent,
   markArticleSent,
+  getUserStats,
+  getGlobalStats,
 };
