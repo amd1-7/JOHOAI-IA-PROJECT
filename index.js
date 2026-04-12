@@ -5,6 +5,9 @@ const db = require('./db');
 const devto = require('./devto');
 const hn = require('./hackernews');
 const ollama = require('./ollama');
+const { containsProfanity } = require('./profanity');
+
+const PROFANITY_MSG = '\ud83d\ude45 Hé, on reste poli ici ! Merci de reformuler sans gros mots.';
 
 const bot = new TelegramBot(process.env.TELEGRAM_TOKEN, { polling: true });
 
@@ -57,6 +60,10 @@ bot.onText(/\/add (.+)/, async (msg, match) => {
   try {
     const chatId = msg.chat.id;
     const topic = match[1].trim().toLowerCase();
+    if (containsProfanity(topic)) {
+      bot.sendMessage(chatId, PROFANITY_MSG);
+      return;
+    }
     db.ensureUser(chatId, msg.from.language_code || 'en');
     db.addTopic(chatId, topic);
     bot.sendMessage(chatId, `\u2705 Got it! You're now following *${topic}*`, { parse_mode: 'Markdown' });
@@ -70,6 +77,10 @@ bot.onText(/\/remove (.+)/, async (msg, match) => {
   try {
     const chatId = msg.chat.id;
     const topic = match[1].trim().toLowerCase();
+    if (containsProfanity(topic)) {
+      bot.sendMessage(chatId, PROFANITY_MSG);
+      return;
+    }
     const result = db.removeTopic(chatId, topic);
     if (result.changes > 0) {
       bot.sendMessage(chatId, `\ud83d\udc4b Unsubscribed from *${topic}*`, { parse_mode: 'Markdown' });
@@ -89,6 +100,11 @@ bot.onText(/\/news(.*)/, async (msg, match) => {
 
     if (!topic) {
       bot.sendMessage(chatId, 'Usage: /news <topic>\nExample: /news rust');
+      return;
+    }
+
+    if (containsProfanity(topic)) {
+      bot.sendMessage(chatId, PROFANITY_MSG);
       return;
     }
 
@@ -131,6 +147,11 @@ bot.onText(/\/ask (.+)/, async (msg, match) => {
   try {
     const chatId = msg.chat.id;
     const question = match[1].trim();
+
+    if (containsProfanity(question)) {
+      bot.sendMessage(chatId, PROFANITY_MSG);
+      return;
+    }
 
     const user = db.getUser(chatId);
     const lang = getLang(user);
